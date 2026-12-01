@@ -52,7 +52,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     canViewAttendance: false,
     canViewAllAttendance: false,
     canViewEmployeeOrder: false,
-    canViewBatch: false
+    canViewBatch: false,
+    canViewProductQuantityReport: false
   };
 
   constructor(
@@ -370,6 +371,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
     return ['/report'].some(path =>
       currentUrl.includes(path)
     );
+  }
+
+  isProductQuantityReportActive(): boolean {
+    const currentUrl = this.router.url;
+    return currentUrl.includes('/report/product-quantity');
   }
 
   closeAllMenus(): void {

@@ -1,0 +1,172 @@
+<div class="product-quantity-container">
+  <app-loader [show]="isLoading || isExporting"></app-loader>
+
+  <section class="page-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <i class="fas fa-weight" aria-hidden="true"></i>
+      </div>
+      <div class="header-text">
+        <h1>Product Quantity Report</h1>
+        <p>
+          Product-wise aggregated quantities from Sales and Purchases, ordered by total quantity descending.
+          Two-sheet Excel export: Sales | Purchase.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="search-section card" aria-labelledby="product-quantity-filters-heading">
+    <div class="filter-head">
+      <h2 id="product-quantity-filters-heading">Report Filters</h2>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSearch($event)" aria-label="Product quantity filter form">
+      <div class="search-controls">
+        <div class="form-group">
+          <label for="pq-from">From Date</label>
+          <input
+            id="pq-from"
+            type="date"
+            class="form-control"
+            formControlName="fromDate"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="pq-to">To Date</label>
+          <input
+            id="pq-to"
+            type="date"
+            class="form-control"
+            formControlName="toDate"
+            required
+          >
+        </div>
+
+        <div class="form-group" *ngIf="canShowCustomerFilter" (touchstart)="$event.stopPropagation()">
+          <label for="pq-customer">Customer</label>
+          <div class="select-group inline">
+            <app-searchable-select
+              id="pq-customer"
+              formControlName="customerId"
+              [options]="customers"
+              labelKey="name"
+              valueKey="id"
+              [defaultOption]="{ label: 'All Customers', value: '' }"
+              [searchPlaceholder]="'Search customers...'"
+              [virtualScroll]="true"
+              [initialDisplayLimit]="100"
+              [allowClear]="true"
+              [focusWidthPx]="600"
+              [searchMode]="'filter'"
+            ></app-searchable-select>
+
+            <button
+              type="button"
+              class="btn btn-sm btn-primary refresh-btn"
+              (click)="refreshCustomers()"
+              [disabled]="isLoadingCustomers"
+              title="Refresh customers"
+            >
+              <i class="fas" [ngClass]="isLoadingCustomers ? 'fa-spinner fa-spin' : 'fa-sync-alt'"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button type="submit" class="search-btn btn btn-sm btn-primary" [disabled]="isLoading || isExporting">
+            <i class="fas fa-search"></i> Search
+          </button>
+          <button type="button" class="search-btn btn btn-sm btn-secondary" (click)="resetForm()" [disabled]="isLoading || isExporting">
+            <i class="fas fa-undo"></i> Reset
+          </button>
+          <button
+            type="button"
+            class="search-btn btn btn-sm btn-success export-btn"
+            (click)="exportExcel()"
+            [disabled]="isLoading || isExporting"
+            title="Download report as Excel"
+          >
+            <i class="fas fa-file-excel"></i> Download Excel
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="results-section card" aria-labelledby="product-quantity-sales-heading">
+    <h2 id="product-quantity-sales-heading">Sales — Product Quantity (Descending)</h2>
+
+    <div class="table-responsive desktop-table" *ngIf="saleRows.length > 0; else emptySaleState">
+      <table class="table product-quantity-table" role="table" aria-label="Sales product quantity report">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Product Name</th>
+            <th scope="col">Product Code</th>
+            <th scope="col" class="text-end">Total Quantity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of saleRows; trackBy: trackByProductCode; let i = index">
+            <td>{{ (currentPage * pageSize) + i + 1 }}</td>
+            <td>{{ row.product_name }}</td>
+            <td>{{ row.product_code }}</td>
+            <td class="text-end">{{ row.total_quantity | indianNumber }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #emptySaleState>
+      <div class="empty-state">
+        <i class="fas fa-info-circle" aria-hidden="true"></i>
+        <span>No sales quantity data found for the selected date range.</span>
+      </div>
+    </ng-template>
+  </section>
+
+  <section class="results-section card" aria-labelledby="product-quantity-purchase-heading">
+    <h2 id="product-quantity-purchase-heading">Purchase — Product Quantity (Descending)</h2>
+
+    <div class="table-responsive desktop-table" *ngIf="purchaseRows.length > 0; else emptyPurchaseState">
+      <table class="table product-quantity-table" role="table" aria-label="Purchase product quantity report">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Product Name</th>
+            <th scope="col">Product Code</th>
+            <th scope="col" class="text-end">Total Quantity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of purchaseRows; trackBy: trackByProductCode; let i = index">
+            <td>{{ (currentPage * pageSize) + i + 1 }}</td>
+            <td>{{ row.product_name }}</td>
+            <td>{{ row.product_code }}</td>
+            <td class="text-end">{{ row.total_quantity | indianNumber }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #emptyPurchaseState>
+      <div class="empty-state">
+        <i class="fas fa-info-circle" aria-hidden="true"></i>
+        <span>No purchase quantity data found for the selected date range.</span>
+      </div>
+    </ng-template>
+
+    <app-pagination
+      *ngIf="totalPages > 0"
+      [currentPage]="currentPage"
+      [pageSize]="pageSize"
+      [totalElements]="totalElements"
+      [pageSizeOptions]="pageSizeOptions"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-pagination>
+  </section>
+</div>

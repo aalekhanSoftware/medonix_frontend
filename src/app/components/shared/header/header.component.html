@@ -225,6 +225,11 @@
                 <i class="fas fa-file-invoice-dollar"></i> A/c Receivable (FIFO)
               </a>
             </li>
+            <li *ngIf="permissions.canViewProductQuantityReport">
+              <a routerLink="/report/product-quantity" routerLinkActive="active" (click)="closeAllMenus()">
+                <i class="fas fa-weight"></i> Product Quantity Report
+              </a>
+            </li>
           </ul>
         </li>
 

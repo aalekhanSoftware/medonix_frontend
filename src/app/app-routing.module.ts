@@ -20,6 +20,7 @@ import { AttendanceDetailComponent } from './components/attendance/attendance-de
 import { DataCenterComponent } from './components/data-center/data-center.component';
 import { RoleGuard } from './guards/role.guard';
 import { UserListComponent } from './components/users/user-list/user-list.component';
+import { ProductQuantityReportComponent } from './components/reports/product-quantity-report/product-quantity-report.component';
 import { AddUserComponent } from './components/users/add-user/add-user.component';
 import { AdminStaffUsersComponent } from './components/admin-staff-users/admin-staff-users.component';
 import { AddDealerComponent } from './components/dealers/add-dealer/add-dealer.component';
@@ -309,6 +310,12 @@ const routes: Routes = [
   {
     path: 'report/ar-fifo',
     loadComponent: () => import('./components/reports/ar-fifo/ar-fifo-report.component').then(m => m.ArFifoReportComponent),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { preload: true, roles: ['ADMIN', 'STAFF_ADMIN', 'DEALER', 'SALES_AND_MARKETING', 'REPORTER'] }
+  },
+  {
+    path: 'report/product-quantity',
+    component: ProductQuantityReportComponent,
     canActivate: [AuthGuard, RoleGuard],
     data: { preload: true, roles: ['ADMIN', 'STAFF_ADMIN', 'DEALER', 'SALES_AND_MARKETING', 'REPORTER'] }
   },
