@@ -1,5 +1,6 @@
 export interface ProductQuantityReportRow {
   product_name: string;
+  category_name: string;
   product_code: string;
   total_quantity: number;
 }

@@ -105,6 +105,7 @@
           <tr>
             <th scope="col">#</th>
             <th scope="col">Product Name</th>
+            <th scope="col">Category</th>
             <th scope="col">Product Code</th>
             <th scope="col" class="text-end">Total Quantity</th>
           </tr>
@@ -113,6 +114,7 @@
           <tr *ngFor="let row of saleRows; trackBy: trackByProductCode; let i = index">
             <td>{{ (currentPage * pageSize) + i + 1 }}</td>
             <td>{{ row.product_name }}</td>
+            <td>{{ row.category_name }}</td>
             <td>{{ row.product_code }}</td>
             <td class="text-end">{{ row.total_quantity | indianNumber }}</td>
           </tr>
@@ -137,6 +139,7 @@
           <tr>
             <th scope="col">#</th>
             <th scope="col">Product Name</th>
+            <th scope="col">Category</th>
             <th scope="col">Product Code</th>
             <th scope="col" class="text-end">Total Quantity</th>
           </tr>
@@ -145,6 +148,7 @@
           <tr *ngFor="let row of purchaseRows; trackBy: trackByProductCode; let i = index">
             <td>{{ (currentPage * pageSize) + i + 1 }}</td>
             <td>{{ row.product_name }}</td>
+            <td>{{ row.category_name }}</td>
             <td>{{ row.product_code }}</td>
             <td class="text-end">{{ row.total_quantity | indianNumber }}</td>
           </tr>
