@@ -36,6 +36,7 @@ export interface MenuPermissions {
   canViewEmployeeOrder: boolean;
   canViewBatch: boolean;
   canViewProductQuantityReport: boolean;
+  canViewUdharKhata: boolean;
 }
 
 @Injectable({
@@ -74,7 +75,8 @@ export class RoleService {
       canViewAllAttendance: false,
       canViewEmployeeOrder: false,
       canViewBatch: false,
-      canViewProductQuantityReport: false
+      canViewProductQuantityReport: false,
+      canViewUdharKhata: false
     };
 
     // ADMIN - Full access to everything
@@ -105,7 +107,8 @@ export class RoleService {
         canViewAllAttendance: true,
         canViewEmployeeOrder: true,
         canViewBatch: true,
-        canViewProductQuantityReport: true
+        canViewProductQuantityReport: true,
+        canViewUdharKhata: true
       };
     }
 
@@ -136,7 +139,8 @@ export class RoleService {
         canViewAllAttendance: true,
         canViewEmployeeOrder: true,
         canViewBatch: true,
-        canViewProductQuantityReport: true
+        canViewProductQuantityReport: true,
+        canViewUdharKhata: true
       };
     }
 
@@ -168,7 +172,8 @@ export class RoleService {
         canViewAllAttendance: false,
         canViewEmployeeOrder: false,
         canViewBatch: true,
-        canViewProductQuantityReport: true
+        canViewProductQuantityReport: true,
+        canViewUdharKhata: true
       };
     }
 
@@ -200,7 +205,8 @@ export class RoleService {
         canViewAllAttendance: false,
         canViewEmployeeOrder: false,
         canViewBatch: false,
-        canViewProductQuantityReport: true
+        canViewProductQuantityReport: true,
+        canViewUdharKhata: true
       };
     }
 
@@ -232,7 +238,8 @@ export class RoleService {
         canViewAllAttendance: false,
         canViewEmployeeOrder: false,
         canViewBatch: true,
-        canViewProductQuantityReport: true
+        canViewProductQuantityReport: true,
+        canViewUdharKhata: true
       };
     }
 
@@ -264,7 +271,8 @@ export class RoleService {
         canViewAllAttendance: true,
         canViewEmployeeOrder: false,
         canViewBatch: false,
-        canViewProductQuantityReport: true
+        canViewProductQuantityReport: true,
+        canViewUdharKhata: true
       };
     }
 
@@ -296,7 +304,8 @@ export class RoleService {
         canViewAllAttendance: false,
         canViewEmployeeOrder: false,
         canViewBatch: false,
-        canViewProductQuantityReport: true
+        canViewProductQuantityReport: true,
+        canViewUdharKhata: true
       };
     }
 
@@ -322,7 +331,7 @@ export class RoleService {
 
   hasTransactionMenuItems(): boolean {
     const permissions = this.getMenuPermissions();
-    return permissions.canViewPurchase || permissions.canViewSale;
+    return permissions.canViewPurchase || permissions.canViewSale || permissions.canViewUdharKhata;
   }
 
   hasDispatchQuotationMenuItems(): boolean {

@@ -1,0 +1,266 @@
+<div class="udhar-khata-list">
+  <div class="search-section card">
+    <h1 class="page-title">Udhar khata</h1>
+    <p class="page-subtitle">
+      A separate register for money given on credit and money that comes back from a vendor. Nothing here touches
+      your sales, purchases or payments.
+    </p>
+
+    <form [formGroup]="searchForm" (ngSubmit)="onSearch($event)" novalidate>
+      <div class="search-controls">
+        <div class="search-input-wrapper">
+          <label for="uk-search" class="sr-only">Search udhar entries</label>
+          <input
+            id="uk-search"
+            type="text"
+            class="form-control"
+            placeholder="Search vendor, remarks or reference"
+            formControlName="search"
+            autocomplete="off"
+            aria-label="Search udhar entries"
+          />
+        </div>
+
+        <div class="filter-field vendor-field" *ngIf="!isDealer">
+          <label class="filter-label">Vendor</label>
+          <app-searchable-select
+            formControlName="customerId"
+            [options]="customers"
+            labelKey="name"
+            valueKey="id"
+            [placeholder]="'All vendors'"
+            [searchPlaceholder]="'Search vendors...'"
+            [searchMode]="'filter'"
+          ></app-searchable-select>
+        </div>
+
+        <div class="filter-field" *ngIf="activeTab === 'entries'">
+          <label for="uk-type" class="filter-label">Entry type</label>
+          <select id="uk-type" class="form-control" formControlName="entryType" aria-label="Filter by entry type">
+            <option [ngValue]="null">All</option>
+            <option [ngValue]="'GIVEN'">Udhar</option>
+            <option [ngValue]="'RECEIVED'">Returned</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="uk-start-date" class="filter-label">From</label>
+          <input
+            id="uk-start-date"
+            type="date"
+            class="form-control"
+            formControlName="startDate"
+            aria-label="Filter from date"
+          />
+        </div>
+
+        <div class="filter-field">
+          <label for="uk-end-date" class="filter-label">To</label>
+          <input
+            id="uk-end-date"
+            type="date"
+            class="form-control"
+            formControlName="endDate"
+            aria-label="Filter to date"
+          />
+        </div>
+
+        <div class="button-group">
+          <button type="submit" class="btn btn-primary" aria-label="Apply search">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <span class="btn-text">Search</span>
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="reset($event)" aria-label="Reset filters">
+            <i class="fas fa-undo" aria-hidden="true"></i>
+            <span class="btn-text">Reset</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-card">
+      <span class="stat-label">Total udhar</span>
+      <span class="stat-value">{{ totalGiven | indianNumber }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Total returned</span>
+      <span class="stat-value">{{ totalReceived | indianNumber }}</span>
+    </div>
+    <div class="stat-card" [class.negative]="isNegative(outstanding)">
+      <span class="stat-label">Baki</span>
+      <span class="stat-value">{{ outstanding | indianNumber }}</span>
+    </div>
+  </div>
+
+  <div class="list-toolbar">
+    <div class="tabs" role="tablist" aria-label="Udhar khata views">
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        [class.active]="activeTab === 'entries'"
+        [attr.aria-selected]="activeTab === 'entries'"
+        (click)="changeTab('entries')"
+      >
+        <i class="fas fa-list" aria-hidden="true"></i>
+        Entries
+      </button>
+      <button
+        type="button"
+        class="tab"
+        role="tab"
+        [class.active]="activeTab === 'summary'"
+        [attr.aria-selected]="activeTab === 'summary'"
+        (click)="changeTab('summary')"
+      >
+        <i class="fas fa-users" aria-hidden="true"></i>
+        Vendor summary
+      </button>
+    </div>
+
+    <button type="button" class="btn btn-sm btn-primary" (click)="goToCreate()" aria-label="Add udhar entry">
+      <i class="fas fa-plus" aria-hidden="true"></i>
+      <span class="btn-text">Add udhar</span>
+    </button>
+  </div>
+
+  <div class="card">
+    <app-loader [show]="isLoading"></app-loader>
+
+    <!-- Entries -->
+    <div class="table-responsive" [class.loading]="isLoading" *ngIf="activeTab === 'entries'">
+      <table class="table" role="table" aria-label="Udhar entries">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col"><strong>Vendor</strong></th>
+            <th scope="col"><strong>Type</strong></th>
+            <th scope="col"><strong>Date</strong></th>
+            <th scope="col"><strong>Amount</strong></th>
+            <th scope="col" class="d-none d-sm-table-cell"><strong>Vendor baki</strong></th>
+            <th scope="col" class="d-none d-lg-table-cell"><strong>Remarks</strong></th>
+            <th scope="col"><strong>Actions</strong></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of entries; let i = index">
+            <td data-label="#">{{ startIndex + i + 1 }}</td>
+            <td data-label="Vendor" class="cell-vendor">{{ row.customerName || '—' }}</td>
+            <td data-label="Type">
+              <span class="type-badge" [ngClass]="typeBadgeClass(row.entryType)">{{ typeLabel(row.entryType) }}</span>
+            </td>
+            <td data-label="Date" class="cell-date">{{ formatDate(row.entryDate) }}</td>
+            <td data-label="Amount" class="cell-amount">{{ row.amount | indianNumber }}</td>
+            <td
+              data-label="Vendor baki"
+              class="cell-amount d-none d-sm-table-cell"
+              [class.negative]="isNegative(row.vendorBaki)"
+            >
+              {{ row.vendorBaki | indianNumber }}
+            </td>
+            <td data-label="Remarks" class="d-none d-lg-table-cell text-muted cell-remarks">
+              {{ row.referenceNo ? (row.referenceNo + (row.remarks ? ' · ' + row.remarks : '')) : (row.remarks || '—') }}
+            </td>
+            <td data-label="Actions" class="actions">
+              <button
+                type="button"
+                class="btn-icon ledger"
+                (click)="onViewLedger(row.customerId)"
+                title="View this vendor's khata"
+                [attr.aria-label]="'View khata for ' + (row.customerName || 'vendor')"
+              >
+                <i class="fas fa-book-open" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="btn-icon edit"
+                (click)="onEdit(row)"
+                title="Edit entry"
+                [attr.aria-label]="'Edit udhar entry of ' + (row.customerName || 'vendor')"
+              >
+                <i class="fas fa-edit" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                class="btn-icon delete"
+                (click)="deleteRow(row)"
+                title="Delete entry"
+                [attr.aria-label]="'Delete udhar entry of ' + (row.customerName || 'vendor')"
+              >
+                <i class="fas fa-trash" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!isLoading && entries.length === 0">
+            <td colspan="8" class="text-center">
+              <p class="no-results">No udhar entries yet. Add one when you hand money out.</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Vendor summary -->
+    <div class="table-responsive" [class.loading]="isLoading" *ngIf="activeTab === 'summary'">
+      <table class="table" role="table" aria-label="Vendor wise udhar summary">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col"><strong>Vendor</strong></th>
+            <th scope="col"><strong>Total udhar</strong></th>
+            <th scope="col"><strong>Total returned</strong></th>
+            <th scope="col"><strong>Baki</strong></th>
+            <th scope="col" class="d-none d-md-table-cell"><strong>Entries</strong></th>
+            <th scope="col" class="d-none d-md-table-cell"><strong>Last entry</strong></th>
+            <th scope="col"><strong>Actions</strong></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of summaryRows; let i = index">
+            <td data-label="#">{{ startIndex + i + 1 }}</td>
+            <td data-label="Vendor" class="cell-vendor">{{ row.customerName || '—' }}</td>
+            <td data-label="Total udhar" class="cell-amount">{{ row.totalGiven | indianNumber }}</td>
+            <td data-label="Total returned" class="cell-amount">{{ row.totalReceived | indianNumber }}</td>
+            <td data-label="Baki" class="cell-amount" [class.negative]="isNegative(row.outstanding)">
+              {{ row.outstanding | indianNumber }}
+            </td>
+            <td data-label="Entries" class="d-none d-md-table-cell">{{ row.entryCount }}</td>
+            <td data-label="Last entry" class="cell-date d-none d-md-table-cell">
+              {{ formatDate(row.lastEntryDate) }}
+            </td>
+            <td data-label="Actions" class="actions">
+              <button
+                type="button"
+                class="btn-icon ledger"
+                (click)="onViewLedger(row.customerId)"
+                title="View this vendor's khata"
+                [attr.aria-label]="'View khata for ' + (row.customerName || 'vendor')"
+              >
+                <i class="fas fa-book-open" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!isLoading && summaryRows.length === 0">
+            <td colspan="8" class="text-center">
+              <p class="no-results">No vendor has udhar recorded yet.</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination
+      *ngIf="totalPages > 0"
+      [currentPage]="currentPage"
+      [pageSize]="pageSize"
+      [totalElements]="totalElements"
+      [pageSizeOptions]="pageSizeOptions"
+      [totalAmountSum]="outstanding"
+      [totalAmountLabel]="'Baki'"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-pagination>
+  </div>
+</div>

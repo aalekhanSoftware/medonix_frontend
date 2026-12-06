@@ -1,0 +1,157 @@
+<div class="udhar-khata-form-container">
+  <div class="card">
+    <h2>{{ isEditMode ? 'Edit udhar entry' : 'Add udhar entry' }}</h2>
+    <p class="form-hint">
+      {{
+        isEditMode
+          ? 'Adjust the date, amount or note of this entry. Saving here only changes this register — no bill, payment or stock figure moves.'
+          : 'Record money you handed out on credit, or money that came back from a vendor. This register is kept separate from sales, purchases and payments.'
+      }}
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="type-toggle" role="group" aria-label="Entry type">
+        <button
+          type="button"
+          class="type-option given"
+          [class.active]="currentType() === 'GIVEN'"
+          [attr.aria-pressed]="currentType() === 'GIVEN'"
+          (click)="setType('GIVEN')"
+        >
+          <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          <span class="type-title">Udhar</span>
+          <span class="type-note">Money goes out</span>
+        </button>
+        <button
+          type="button"
+          class="type-option received"
+          [class.active]="currentType() === 'RECEIVED'"
+          [attr.aria-pressed]="currentType() === 'RECEIVED'"
+          (click)="setType('RECEIVED')"
+        >
+          <i class="fas fa-arrow-down-long" aria-hidden="true"></i>
+          <span class="type-title">Pachha aavel paisa</span>
+          <span class="type-note">Money comes back</span>
+        </button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group" *ngIf="!isDealer">
+          <label>Vendor <span class="req">*</span></label>
+          <app-searchable-select
+            formControlName="customerId"
+            [options]="customers"
+            labelKey="name"
+            valueKey="id"
+            [placeholder]="'Select vendor'"
+            [searchPlaceholder]="'Search vendors...'"
+            [searchMode]="'filter'"
+          ></app-searchable-select>
+          <small class="field-error" *ngIf="form.get('customerId')?.touched && form.get('customerId')?.hasError('required')">
+            Select a vendor.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="uk-date">Date <span class="req">*</span></label>
+          <input id="uk-date" type="date" class="form-control" formControlName="entryDate" />
+          <small class="field-error" *ngIf="form.get('entryDate')?.touched && form.get('entryDate')?.hasError('required')">
+            Pick the date.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="uk-amount">Amount (Rs.) <span class="req">*</span></label>
+          <input
+            id="uk-amount"
+            type="number"
+            class="form-control"
+            formControlName="amount"
+            min="0.01"
+            step="0.01"
+            inputmode="decimal"
+            placeholder="0.00"
+          />
+          <small
+            class="field-error"
+            *ngIf="form.get('amount')?.touched && (form.get('amount')?.hasError('required') || form.get('amount')?.hasError('min'))"
+          >
+            Enter an amount greater than zero.
+          </small>
+        </div>
+
+        <div class="form-group" *ngIf="currentType() === 'RECEIVED'">
+          <label>Vendor baki</label>
+          <div class="baki-display" [class.negative]="isNegative(customerBalance?.outstanding)">
+            <ng-container *ngIf="customerBalance; else noBaki">
+              Rs. {{ customerBalance.outstanding | indianNumber }}
+            </ng-container>
+            <ng-template #noBaki>{{ isLoadingBalance ? 'Loading…' : '—' }}</ng-template>
+          </div>
+          <small class="field-hint">
+            Total udhar minus everything already come back. The amount you save here is subtracted from this baki.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="uk-reference">Reference no. <span class="optional">(optional)</span></label>
+          <input
+            id="uk-reference"
+            type="text"
+            class="form-control"
+            formControlName="referenceNo"
+            maxlength="128"
+            placeholder="Slip or receipt number"
+          />
+        </div>
+
+        <div class="form-group span-2">
+          <label for="uk-remarks">Remarks <span class="optional">(optional)</span></label>
+          <textarea
+            id="uk-remarks"
+            class="form-control"
+            rows="3"
+            formControlName="remarks"
+            maxlength="1024"
+            placeholder="Anything worth remembering about this entry"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Vendor balance, only once a vendor is known -->
+      <div class="balance-card" *ngIf="customerBalance as balance">
+        <div class="balance-head">
+          <span class="balance-vendor">{{ balance.customerName || 'Selected vendor' }}</span>
+          <span class="balance-loading" *ngIf="isLoadingBalance">updating…</span>
+        </div>
+        <div class="balance-grid">
+          <div class="balance-item">
+            <span class="balance-label">Total udhar</span>
+            <span class="balance-value">{{ balance.totalGiven | indianNumber }}</span>
+          </div>
+          <div class="balance-item">
+            <span class="balance-label">Total returned</span>
+            <span class="balance-value">{{ balance.totalReceived | indianNumber }}</span>
+          </div>
+          <div class="balance-item" [class.negative]="isNegative(balance.outstanding)">
+            <span class="balance-label">Baki</span>
+            <span class="balance-value">{{ balance.outstanding | indianNumber }}</span>
+          </div>
+        </div>
+        <p class="balance-note" *ngIf="isNegative(balance.outstanding)">
+          More money has come back than was given on credit, so the baki is negative.
+        </p>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="isLoading">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+          <i class="fas fa-check" aria-hidden="true"></i>
+          {{ isEditMode ? 'Save changes' : 'Save entry' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <app-loader [show]="isLoading"></app-loader>
+</div>

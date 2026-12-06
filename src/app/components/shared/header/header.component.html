@@ -185,6 +185,23 @@
                 <i class="fas fa-money-bill-wave"></i> Payment
               </a>
             </li>
+            <li class="submenu" *ngIf="permissions.canViewUdharKhata">
+              <a
+                (click)="toggleMoneySubMenu($event)"
+                [class.active]="isMoneySubMenuActive()"
+                [attr.aria-expanded]="showMoneySubMenu"
+              >
+                <i class="fas fa-wallet"></i> Money
+                <i class="fas fa-chevron-down submenu-caret" [class.open]="showMoneySubMenu"></i>
+              </a>
+              <ul class="submenu-list" [class.show]="showMoneySubMenu">
+                <li>
+                  <a routerLink="/udhar-khata" routerLinkActive="active" (click)="closeAllMenus()">
+                    <i class="fas fa-book"></i> Udhar Khata
+                  </a>
+                </li>
+              </ul>
+            </li>
           </ul>
         </li>
         

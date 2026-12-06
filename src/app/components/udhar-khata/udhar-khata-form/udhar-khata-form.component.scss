@@ -1,0 +1,336 @@
+.udhar-khata-form-container {
+  .card {
+    padding: 1.25rem;
+    border-radius: 12px;
+  }
+
+  h2 {
+    margin: 0 0 0.35rem 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .form-hint {
+    margin: 0 0 1.1rem 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    max-width: 44rem;
+  }
+
+  .req {
+    color: var(--error);
+  }
+
+  .optional {
+    font-weight: 400;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+  }
+
+  // ---- given / received switch ----
+  .type-toggle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 1.25rem;
+
+    .type-option {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--supporting);
+      border-radius: 10px;
+      background: var(--surface, #fff);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      min-height: 64px;
+
+      i {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.15rem;
+      }
+
+      .type-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .type-note {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+      }
+
+      &:hover {
+        border-color: var(--primary);
+      }
+
+      &:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 58, 88, 0.15);
+      }
+
+      &.given.active {
+        border-color: var(--secondary);
+        background-color: rgba(0, 153, 156, 0.08);
+
+        i {
+          color: var(--secondary-dark, #00787a);
+        }
+      }
+
+      &.received.active {
+        border-color: #157347;
+        background-color: rgba(25, 135, 84, 0.08);
+
+        i {
+          color: #157347;
+        }
+      }
+    }
+  }
+
+  // ---- fields ----
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+
+    .span-2 {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .form-control {
+      border-radius: 6px;
+      border: 1px solid var(--supporting);
+      padding: 0.68rem 0.78rem;
+      background-color: var(--surface, #fff);
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+      &:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(0, 58, 88, 0.1);
+      }
+
+      &::placeholder {
+        color: var(--text-secondary);
+      }
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    app-searchable-select {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  .field-error {
+    color: var(--error);
+    font-size: 0.8rem;
+  }
+
+  .field-hint {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+  }
+
+  // Read-only running baki shown in place of the old "against udhar" picker.
+  .baki-display {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.68rem 0.78rem;
+    border: 1px dashed var(--supporting);
+    border-radius: 6px;
+    background-color: rgba(0, 58, 88, 0.03);
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+
+    &.negative {
+      color: var(--error);
+    }
+  }
+
+  // ---- vendor balance ----
+  .balance-card {
+    margin-top: 1.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--supporting);
+    border-radius: 10px;
+    background: rgba(0, 58, 88, 0.03);
+
+    .balance-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 0.6rem;
+
+      .balance-vendor {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .balance-loading {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+      }
+    }
+
+    .balance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .balance-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+
+      .balance-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-secondary);
+      }
+
+      .balance-value {
+        font-size: 1.05rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
+      }
+
+      &.negative .balance-value {
+        color: var(--error);
+      }
+    }
+
+    .balance-note {
+      margin: 0.6rem 0 0 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+  }
+
+  // ---- actions ----
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 1.5rem;
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 44px;
+      touch-action: manipulation;
+
+      &:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      &.btn-primary {
+        background-color: var(--primary);
+        color: #fff;
+        box-shadow: 0 2px 4px rgba(0, 58, 88, 0.2);
+
+        &:hover:not(:disabled) {
+          background-color: var(--primary-dark);
+          transform: translateY(-1px);
+        }
+
+        &:focus {
+          outline: none;
+          box-shadow: 0 0 0 3px rgba(0, 58, 88, 0.3);
+        }
+      }
+
+      &.btn-secondary {
+        background-color: var(--secondary);
+        color: #fff;
+
+        &:hover:not(:disabled) {
+          background-color: var(--secondary-dark);
+        }
+
+        &:focus {
+          outline: none;
+          box-shadow: 0 0 0 3px rgba(0, 153, 156, 0.3);
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .udhar-khata-form-container {
+    .type-toggle {
+      grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr;
+
+      .span-2 {
+        grid-column: auto;
+      }
+    }
+
+    .balance-card .balance-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+      flex-direction: column-reverse;
+
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+}

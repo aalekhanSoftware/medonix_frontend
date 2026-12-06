@@ -320,6 +320,38 @@ const routes: Routes = [
     data: { preload: true, roles: ['ADMIN', 'STAFF_ADMIN', 'DEALER', 'SALES_AND_MARKETING', 'REPORTER'] }
   },
   {
+    path: 'udhar-khata',
+    loadComponent: () =>
+      import('./components/udhar-khata/udhar-khata-list/udhar-khata-list.component').then(
+        m => m.UdharKhataListComponent
+      ),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'udhar-khata/create',
+    loadComponent: () =>
+      import('./components/udhar-khata/udhar-khata-form/udhar-khata-form.component').then(
+        m => m.UdharKhataFormComponent
+      ),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'udhar-khata/edit',
+    loadComponent: () =>
+      import('./components/udhar-khata/udhar-khata-form/udhar-khata-form.component').then(
+        m => m.UdharKhataFormComponent
+      ),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'udhar-khata/ledger/:encryptedId',
+    loadComponent: () =>
+      import('./components/udhar-khata/udhar-khata-ledger/udhar-khata-ledger.component').then(
+        m => m.UdharKhataLedgerComponent
+      ),
+    canActivate: [AuthGuard]
+  },
+  {
     path: '**',
     redirectTo: '/purchase',
     pathMatch: 'full'

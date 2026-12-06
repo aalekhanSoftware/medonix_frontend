@@ -1,0 +1,81 @@
+<div class="udhar-khata-ledger">
+  <div class="page-head">
+    <div class="head-text">
+      <button type="button" class="back-link" (click)="back()">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        All udhar entries
+      </button>
+      <h1 class="page-title">{{ ledger?.customerName || 'Vendor khata' }}</h1>
+      <p class="page-subtitle">
+        Everything given on credit to this vendor and everything that came back, in date order. The balance beside each
+        row is the running baki at that point.
+      </p>
+    </div>
+
+    <div class="head-actions">
+      <button type="button" class="btn btn-outline-given" (click)="addEntry('GIVEN')">
+        <i class="fas fa-plus" aria-hidden="true"></i>
+        Udhar
+      </button>
+      <button type="button" class="btn btn-outline-received" (click)="addEntry('RECEIVED')">
+        <i class="fas fa-plus" aria-hidden="true"></i>
+        Pachha aavel paisa
+      </button>
+    </div>
+  </div>
+
+  <div class="stat-strip" *ngIf="ledger">
+    <div class="stat-card">
+      <span class="stat-label">Total udhar</span>
+      <span class="stat-value">{{ ledger.totalGiven | indianNumber }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Total returned</span>
+      <span class="stat-value">{{ ledger.totalReceived | indianNumber }}</span>
+    </div>
+    <div class="stat-card" [class.negative]="isNegative(ledger.outstanding)">
+      <span class="stat-label">Baki</span>
+      <span class="stat-value">{{ ledger.outstanding | indianNumber }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <app-loader [show]="isLoading"></app-loader>
+
+    <div class="table-responsive" [class.loading]="isLoading">
+      <table class="table" role="table" aria-label="Vendor udhar khata">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col"><strong>Date</strong></th>
+            <th scope="col"><strong>Type</strong></th>
+            <th scope="col"><strong>Amount</strong></th>
+            <th scope="col" class="d-none d-lg-table-cell"><strong>Reference / remarks</strong></th>
+            <th scope="col"><strong>Balance</strong></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of ledger?.content; let i = index">
+            <td data-label="#">{{ i + 1 }}</td>
+            <td data-label="Date" class="cell-date">{{ formatDate(row.entryDate) }}</td>
+            <td data-label="Type">
+              <span class="type-badge" [ngClass]="typeBadgeClass(row.entryType)">{{ typeLabel(row.entryType) }}</span>
+            </td>
+            <td data-label="Amount" class="cell-amount">{{ row.amount | indianNumber }}</td>
+            <td data-label="Reference / remarks" class="cell-notes d-none d-lg-table-cell">
+              {{ row.referenceNo ? (row.referenceNo + (row.remarks ? ' · ' + row.remarks : '')) : (row.remarks || '—') }}
+            </td>
+            <td data-label="Balance" class="cell-amount" [class.negative]="isNegative(row.runningBalance)">
+              {{ row.runningBalance | indianNumber }}
+            </td>
+          </tr>
+          <tr *ngIf="!isLoading && (ledger?.content?.length ?? 0) === 0">
+            <td colspan="6" class="text-center">
+              <p class="no-results">Nothing recorded for this vendor yet.</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

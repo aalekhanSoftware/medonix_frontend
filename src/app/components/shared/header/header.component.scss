@@ -152,6 +152,48 @@
               visibility: visible;
               transform: translateY(0);
             }
+
+            // Money → Udhar Khata. The panel is fixed and scrollable, so the
+            // group expands inline instead of opening a clipped fly-out.
+            .submenu {
+              > a {
+                display: flex;
+                align-items: center;
+                gap: 0.4rem;
+              }
+
+              .submenu-caret {
+                margin-left: auto;
+                font-size: 0.7rem;
+                transition: transform 0.25s ease;
+
+                &.open {
+                  transform: rotate(180deg);
+                }
+              }
+
+              .submenu-list {
+                list-style: none;
+                margin: 0;
+                padding: 0 0 0 0.75rem;
+                border-left: 2px solid var(--background);
+                display: none;
+
+                &.show {
+                  display: block;
+                }
+
+                li a {
+                  padding: 0.6rem 1rem;
+                  font-size: 0.92rem;
+
+                  &:hover, &.active {
+                    background-color: var(--background);
+                    color: var(--primary);
+                  }
+                }
+              }
+            }
           }
         }
 
@@ -289,6 +331,42 @@
                 &:hover, &.active {
                   background-color: var(--primary);
                   color: white;
+                }
+              }
+
+              .submenu {
+                .submenu-caret {
+                  margin-left: auto;
+                  font-size: 0.7rem;
+                  transition: transform 0.25s ease;
+
+                  &.open {
+                    transform: rotate(180deg);
+                  }
+                }
+
+                .submenu-list {
+                  list-style: none;
+                  margin: 0;
+                  padding: 0 0 0 0.75rem;
+                  border-left: 2px solid rgba(255, 255, 255, 0.2);
+                  display: none;
+
+                  &.show {
+                    display: block;
+                  }
+
+                  li a {
+                    color: white;
+                    padding: 0.65rem 1rem;
+                    background-color: rgba(255, 255, 255, 0.05);
+                    margin-bottom: 2px;
+
+                    &:hover, &.active {
+                      background-color: var(--primary);
+                      color: white;
+                    }
+                  }
                 }
               }
             }

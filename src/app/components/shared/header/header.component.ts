@@ -16,6 +16,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   isAuthenticated: boolean = false;
   showMasterMenu: boolean = false;
   showTransactionMenu: boolean = false;
+  showMoneySubMenu: boolean = false;
   showQuotationMenu: boolean = false;
   showDispatchQuotationMenu: boolean = false;
   showPendingItemMenu: boolean = false;
@@ -53,7 +54,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     canViewAllAttendance: false,
     canViewEmployeeOrder: false,
     canViewBatch: false,
-    canViewProductQuantityReport: false
+    canViewProductQuantityReport: false,
+    canViewUdharKhata: false
   };
 
   constructor(
@@ -192,6 +194,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (!target.closest('.dropdown') && !target.closest('.mobile-menu-toggle')) {
       this.showMasterMenu = false;
       this.showTransactionMenu = false;
+      this.showMoneySubMenu = false;
       this.showQuotationMenu = false;
       this.showDispatchQuotationMenu = false;
       this.showEmployeeMenu = false;
@@ -259,6 +262,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     event.stopPropagation();
     this.positionDropdown('transaction', event);
     this.showTransactionMenu = !this.showTransactionMenu;
+    this.showMoneySubMenu = false;
     this.showMasterMenu = false;
     this.showQuotationMenu = false;
     this.showDispatchQuotationMenu = false;
@@ -327,9 +331,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   isTransactionActive(): boolean {
     const currentUrl = this.router.url;
-    return ['/purchase', '/purchase/by-product', '/purchase-challan', '/sale', '/profit', '/daily-profit', '/transaction/reports', '/transaction/chart', '/transaction/unpaid-sales', '/sale/by-product'].some(path => 
+    return ['/purchase', '/purchase/by-product', '/purchase-challan', '/sale', '/profit', '/daily-profit', '/transaction/reports', '/transaction/chart', '/transaction/unpaid-sales', '/sale/by-product', '/udhar-khata'].some(path => 
       currentUrl.includes(path)
     );
+  }
+
+  /**
+   * The Transaction dropdown is a fixed, scrollable panel, so the Money group
+   * opens inline as an accordion instead of a fly-out that would be clipped.
+   */
+  toggleMoneySubMenu(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.showMoneySubMenu = !this.showMoneySubMenu;
+  }
+
+  isMoneySubMenuActive(): boolean {
+    return this.router.url.includes('/udhar-khata');
   }
 
   isQuotationActive(): boolean {
@@ -381,6 +399,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   closeAllMenus(): void {
     this.showMasterMenu = false;
     this.showTransactionMenu = false;
+    this.showMoneySubMenu = false;
     this.showQuotationMenu = false;
     this.showDispatchQuotationMenu = false;
     this.showEmployeeMenu = false;
