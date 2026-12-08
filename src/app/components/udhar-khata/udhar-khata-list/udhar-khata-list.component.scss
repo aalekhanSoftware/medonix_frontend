@@ -220,6 +220,13 @@
     flex-wrap: wrap;
     margin: 0 0 12px 0;
 
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .tabs {
       display: inline-flex;
       background: rgba(0, 58, 88, 0.06);
@@ -449,6 +456,10 @@
           flex: 1;
           justify-content: center;
         }
+      }
+
+      .toolbar-actions {
+        width: 100%;
       }
 
       .btn {

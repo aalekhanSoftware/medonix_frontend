@@ -49,6 +49,7 @@ export class UdharKhataListComponent implements OnInit, OnDestroy {
 
   activeTab: UdharTab = 'entries';
   isLoading = false;
+  isExporting = false;
 
   entries: UdharKhataEntry[] = [];
   summaryRows: UdharKhataSummaryRow[] = [];
@@ -265,6 +266,54 @@ export class UdharKhataListComponent implements OnInit, OnDestroy {
   goToCreate(): void {
     localStorage.removeItem(UDHAR_KHATA_DRAFT_KEY);
     void this.router.navigate(['/udhar-khata/create']);
+  }
+
+  /**
+   * Downloads the current view as Excel. The active filters travel with the
+   * request, so a selected vendor exports only that vendor; a dealer login is
+   * scoped to its own vendor on the server.
+   */
+  exportExcel(): void {
+    if (this.isExporting || this.isLoading) {
+      return;
+    }
+
+    const payload = this.buildRequest();
+    if (this.activeTab === 'summary') {
+      // The type filter is hidden on the summary tab, so it must not silently
+      // narrow the entries sheet of the workbook.
+      payload.entryType = null;
+    }
+
+    this.isExporting = true;
+    this.cdr.markForCheck();
+
+    const sub = this.udharService
+      .exportExcel(payload)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.isExporting = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: ({ blob, filename }) => {
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(url);
+          this.snackbar.success('Udhar khata downloaded successfully.');
+        },
+        error: () => {
+          this.snackbar.error('Could not download the udhar khata. Please try again.');
+        }
+      });
+    this.subscriptions.push(sub);
   }
 
   onEdit(row: UdharKhataEntry): void {

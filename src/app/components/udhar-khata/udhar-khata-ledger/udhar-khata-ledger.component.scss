@@ -105,6 +105,20 @@
             background-color: rgba(25, 135, 84, 0.1);
           }
         }
+
+        &.btn-export {
+          border-color: var(--primary);
+          color: var(--primary);
+
+          &:hover {
+            background-color: rgba(0, 58, 88, 0.08);
+          }
+
+          &:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+          }
+        }
       }
     }
   }

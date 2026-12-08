@@ -120,10 +120,27 @@
       </button>
     </div>
 
-    <button type="button" class="btn btn-sm btn-primary" (click)="goToCreate()" aria-label="Add udhar entry">
-      <i class="fas fa-plus" aria-hidden="true"></i>
-      <span class="btn-text">Add udhar</span>
-    </button>
+    <div class="toolbar-actions">
+      <button
+        type="button"
+        class="btn btn-sm btn-secondary"
+        (click)="exportExcel()"
+        [disabled]="isExporting || isLoading"
+        aria-label="Download udhar khata as Excel"
+      >
+        <i
+          class="fas"
+          [ngClass]="isExporting ? 'fa-circle-notch fa-spin' : 'fa-file-excel'"
+          aria-hidden="true"
+        ></i>
+        <span class="btn-text">{{ isExporting ? 'Preparing...' : 'Export Excel' }}</span>
+      </button>
+
+      <button type="button" class="btn btn-sm btn-primary" (click)="goToCreate()" aria-label="Add udhar entry">
+        <i class="fas fa-plus" aria-hidden="true"></i>
+        <span class="btn-text">Add udhar</span>
+      </button>
+    </div>
   </div>
 
   <div class="card">

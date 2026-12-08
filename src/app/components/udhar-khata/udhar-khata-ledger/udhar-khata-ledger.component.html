@@ -21,6 +21,16 @@
         <i class="fas fa-plus" aria-hidden="true"></i>
         Pachha aavel paisa
       </button>
+      <button
+        type="button"
+        class="btn btn-export"
+        (click)="exportExcel()"
+        [disabled]="isExporting"
+        aria-label="Download this vendor khata as Excel"
+      >
+        <i class="fas" [ngClass]="isExporting ? 'fa-circle-notch fa-spin' : 'fa-file-excel'" aria-hidden="true"></i>
+        {{ isExporting ? 'Preparing...' : 'Export Excel' }}
+      </button>
     </div>
   </div>
 

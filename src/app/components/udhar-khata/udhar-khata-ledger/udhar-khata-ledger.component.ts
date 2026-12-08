@@ -25,6 +25,7 @@ import type { UdharKhataLedgerResult } from '../../../models/udhar-khata.model';
 })
 export class UdharKhataLedgerComponent implements OnInit, OnDestroy {
   isLoading = false;
+  isExporting = false;
   ledger: UdharKhataLedgerResult | null = null;
 
   private customerId: number | null = null;
@@ -97,6 +98,42 @@ export class UdharKhataLedgerComponent implements OnInit, OnDestroy {
     void this.router.navigate(['/udhar-khata/create'], {
       queryParams: { customerId: this.customerId, entryType: type }
     });
+  }
+
+  /** Download this vendor's khata as Excel (entries + summary for the vendor). */
+  exportExcel(): void {
+    if (this.customerId == null || this.isExporting) {
+      return;
+    }
+    this.isExporting = true;
+    this.cdr.markForCheck();
+
+    const sub = this.udharService
+      .exportExcel({ customerId: this.customerId })
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.isExporting = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: ({ blob, filename }) => {
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(url);
+          this.snackbar.success('Vendor khata downloaded successfully.');
+        },
+        error: () => {
+          this.snackbar.error('Could not download this vendor khata. Please try again.');
+        }
+      });
+    this.subscriptions.push(sub);
   }
 
   typeLabel(type: string): string {
