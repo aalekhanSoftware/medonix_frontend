@@ -75,31 +75,32 @@ export class LedgerComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Pre-fills the dealer's own vendor so the screen shows whose khata is open.
+   * The linked vendor arrives under `customer` on /api/users/me. If the token
+   * has no linked vendor (or the call fails) we simply leave the field empty:
+   * the backend resolves the dealer's customer from the JWT anyway.
+   */
   private loadDealerCustomerId(): void {
     this.userService.getCurrentUser()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {
-          if (response?.success && response?.data?.clientId) {
-            const customerId = response.data.clientId;
-            this.ledgerForm.patchValue({ customerId: customerId.toString() });
-            // Also add to customers array for display purposes
-            this.customers = [{
-              id: customerId,
-              name: response.data.client?.name || 'Current User'
-            }];
-          } else if (response?.data?.clientId) {
-            // Handle case where response might not have success property
-            const customerId = response.data.clientId;
-            this.ledgerForm.patchValue({ customerId: customerId.toString() });
-            this.customers = [{
-              id: customerId,
-              name: response.data.client?.name || 'Current User'
-            }];
+          const data = response?.data ?? {};
+          const customerId = data.customer?.id ?? data.customerId ?? null;
+          if (customerId == null) {
+            return;
           }
+          this.ledgerForm.patchValue({ customerId: customerId.toString() });
+          // Keep the vendor visible on screen (the picker is hidden for dealers).
+          this.customers = [{
+            id: customerId,
+            name: data.customer?.name || 'Your vendor'
+          }];
         },
         error: () => {
-          this.snackbar.error('Failed to load user information');
+          // Not blocking: the backend scopes the request by the token.
+          this.snackbar.error('Could not load your vendor details. Search will still work.');
         }
       });
   }
@@ -178,10 +179,13 @@ export class LedgerComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Marks controls touched, validates form, dealer customerId, and date range.
+   * Marks controls touched, validates the form and the date range.
    * Returns API params or null if invalid.
+   *
+   * For dealers `customerId` may be null: the backend always resolves the
+   * dealer's customer from the token, so the screen never has to know it.
    */
-  private buildLedgerParamsOrNotify(): { customerId: number; startDate: string; endDate: string } | null {
+  private buildLedgerParamsOrNotify(): { customerId: number | null; startDate: string; endDate: string } | null {
     Object.keys(this.ledgerForm.controls).forEach(key => {
       this.ledgerForm.get(key)?.markAsTouched();
     });
@@ -193,11 +197,6 @@ export class LedgerComponent implements OnInit, OnDestroy {
 
     const formValues = this.ledgerForm.value;
 
-    if (this.isDealer && !formValues.customerId) {
-      this.snackbar.error('Customer information not available. Please refresh the page.');
-      return null;
-    }
-
     const startDate = new Date(formValues.startDate);
     const endDate = new Date(formValues.endDate);
 
@@ -206,8 +205,11 @@ export class LedgerComponent implements OnInit, OnDestroy {
       return null;
     }
 
+    const rawCustomerId = formValues.customerId;
+    const customerId = rawCustomerId === '' || rawCustomerId == null ? null : Number(rawCustomerId);
+
     return {
-      customerId: Number(formValues.customerId),
+      customerId,
       startDate: this.formatDateForApi(formValues.startDate),
       endDate: this.formatDateForApi(formValues.endDate)
     };

@@ -12,7 +12,7 @@ export class LedgerService {
 
   constructor(private http: HttpClient) {}
 
-  generatePdf(params: { customerId: number; startDate: string; endDate: string }): Observable<{ blob: Blob; filename: string }> {
+  generatePdf(params: { customerId: number | null; startDate: string; endDate: string }): Observable<{ blob: Blob; filename: string }> {
     return this.http.post(`${this.apiUrl}/generate-pdf`, params, {
       responseType: 'blob',
       observe: 'response'
@@ -26,7 +26,7 @@ export class LedgerService {
     );
   }
 
-  generatePdfData(params: { customerId: number; startDate: string; endDate: string }): Observable<LedgerPdfDataApiResponse> {
+  generatePdfData(params: { customerId: number | null; startDate: string; endDate: string }): Observable<LedgerPdfDataApiResponse> {
     return this.http.post<LedgerPdfDataApiResponse>(`${this.apiUrl}/generate-pdf-data`, params);
   }
 }
